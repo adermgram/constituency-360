@@ -12,6 +12,10 @@ import { categories, wards, type Case } from "./data"
 export type User = { name: string; email: string; role: string }
 export const demoUser: User = { name: "Hon. Kwakye Ofosu", email: "office@aak-constituency.example", role: "Member of Parliament" }
 
+// Demo login for the pitch.
+const DEMO_EMAIL = "hon.kwakyeofosu@aak.gov.gh"
+const DEMO_PASSWORD = "Akwaaba2026"
+
 const focus = "outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
 // Rough ward map used as quiet background art on the sign-in screen.
 const art = ["col-span-2 row-span-2", "col-span-2 col-start-3", "col-span-2 col-start-5 row-span-2", "col-start-3", "col-start-4"]
@@ -22,13 +26,16 @@ export function Login({ onLogin, onPortal }: { onLogin: (u: User) => void; onPor
   const [err, setErr] = useState("")
   const [busy, setBusy] = useState(false)
 
-  // shortcut: frontend-only, any email + 6-char password signs in; replace with real auth when the backend exists
+  // Demo-only check. Credentials sit in the source, so this is not real security.
   const submit = (e: React.FormEvent) => {
     e.preventDefault()
     if (!/^\S+@\S+\.\S+$/.test(email)) return setErr("Enter a valid email address.")
-    if (pw.length < 6) return setErr("Password must be at least 6 characters.")
+    if (!pw) return setErr("Enter your password.")
     setErr(""); setBusy(true)
-    setTimeout(() => onLogin({ name: email.split("@")[0], email, role: "Office staff" }), 600)
+    setTimeout(() => {
+      if (email.trim().toLowerCase() === DEMO_EMAIL && pw === DEMO_PASSWORD) onLogin(demoUser)
+      else { setBusy(false); setErr("Wrong email or password. Please try again.") }
+    }, 600)
   }
 
   return (
